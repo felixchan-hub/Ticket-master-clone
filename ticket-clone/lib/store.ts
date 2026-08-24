@@ -1,10 +1,12 @@
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import type { CreateTicketInput, Ticket } from "./types";
 
 // Swap this module for a Postgres-backed implementation on deploy —
-// serverless filesystems are ephemeral/read-only.
-const DATA_DIR = path.join(process.cwd(), ".data");
+// serverless functions only allow writes under os.tmpdir(), and that
+// storage doesn't persist across cold starts or multiple instances.
+const DATA_DIR = path.join(os.tmpdir(), "ticket-clone-data");
 const DATA_FILE = path.join(DATA_DIR, "tickets.json");
 
 async function readAll(): Promise<Ticket[]> {
